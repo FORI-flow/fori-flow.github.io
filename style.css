@@ -684,13 +684,12 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   display: grid;
   gap: clamp(26px, 5vh, 62px);
 }
-.portfolio-menu-top, .portfolio-menu-identity {
+.portfolio-menu-top {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .portfolio-menu-top { justify-content: space-between; }
-.portfolio-menu-identity > span:last-child { color: var(--muted); font-size: .9rem; }
 .portfolio-menu-top .brand { color: var(--accent); font-size: clamp(1.6rem, 3vw, 2.6rem); }
 .portfolio-menu-top button { min-height: 44px; white-space: nowrap; }
 .portfolio-menu-body {
@@ -701,25 +700,18 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
 }
 #site-nav { display: grid; gap: 0; }
 #site-nav a {
-  display: grid;
-  gap: 7px;
-  position: relative;
-  padding: clamp(10px, 2.2vh, 22px) clamp(8px, 1.3vw, 16px);
-  border-top: 1px solid var(--line);
-  background: linear-gradient(90deg, #6498ff21, transparent) left / 0 100% no-repeat;
-  transition: background-size .34s ease;
+  display: block;
+  padding: clamp(12px, 2.8vh, 28px) clamp(8px, 1.3vw, 16px);
+  border-top: 1px solid #8ba7d32b;
   color: var(--text);
-}
-#site-nav a:last-child { border-bottom: 1px solid var(--line); }
-#site-nav a:is(:hover, :focus-visible, [aria-current]) { background-size: 100% 100%; }
-#site-nav a strong {
-  font-size: clamp(1.78rem, 4.3vw, 4rem);
+  font-size: clamp(1.85rem, 4.4vw, 4.15rem);
+  font-weight: 770;
   line-height: 1.08;
   letter-spacing: -.055em;
-  transition: color .25s ease;
+  transition: color .28s ease;
 }
-#site-nav a small { color: var(--muted); font-size: clamp(.8rem, 1.3vw, .96rem); }
-#site-nav a:is(:hover, :focus-visible, [aria-current]) strong { color: var(--accent); }
+#site-nav a:last-child { border-bottom: 1px solid #8ba7d32b; }
+#site-nav a:is(:hover, :focus-visible, [aria-current]) { color: var(--accent); }
 .portfolio-menu-extra {
   display: grid;
   align-content: center;
@@ -762,22 +754,25 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 38%;
+  width: 48%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 63% 68%, #050813 24%, #0b1531 56%, #426bc4 82%, #a7ceff 100%);
-  box-shadow: -5px -5px 24px #679dff49, inset 1px 1px 3px #a0c4ffbb;
+  background: #0a1022 url('assets/menu-planet.png') center / contain no-repeat;
+  box-shadow: -4px -5px 21px #6ca7ff40, 0 0 0 1px #83b9ff40;
 }
-.menu-sky-orbit {
+.menu-sky-orbit, .menu-sky-ring-front {
   position: absolute;
   inset: 28% 7%;
   rotate: var(--orbit-angle);
-  border: 1px solid #9cc6ff7a;
+  border: 1px solid #779ed968;
   border-radius: 50%;
   box-shadow: 0 -2px 20px #528cff33, inset 0 0 18px #528cff33;
   transition: rotate .7s cubic-bezier(.2,.65,.2,1);
+}
+.menu-sky-ring-front {
+  clip-path: inset(50% -8% -25%);
+  border-color: #b0d4ffb0;
 }
 .menu-sky-orbit::before,
 .menu-sky-orbit::after {
@@ -813,12 +808,10 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   .portfolio-menu-body { grid-template-columns: 1fr; gap: 16px; }
   .portfolio-menu-extra { gap: 0; }
   .menu-sky { width: min(58%, 220px); aspect-ratio: 1.7; }
-  .portfolio-menu-identity { align-items: flex-start; flex-direction: column; gap: 5px; }
-  .portfolio-menu-identity > span:last-child { font-size: .72rem; }
   .portfolio-menu-top button { font-size: .86rem; padding-inline: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #site-nav a, #site-nav a strong, .menu-sky-orbit, .menu-sky-signal { transition: none; }
+  #site-nav a, .menu-sky-orbit, .menu-sky-ring-front, .menu-sky-signal { transition: none; }
 }
 
 .hero-help { max-width: 43ch; color: var(--muted); margin-top: 18px; }
@@ -1066,6 +1059,14 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   translate: 0 var(--flight-drop, 0px);
 }
 @media (max-width: 720px) {
-  .hero-art { padding: 10px 0 20px; }
-  .launch-stage { min-height: clamp(230px, 66vw, 310px); }
+  .hero-art { padding: 0 4px 14px; }
+  .launch-stage { min-height: clamp(170px, 47vw, 210px); }
+  .launch-star { width: clamp(124px, 30vw, 150px); }
+}
+@media (min-width: 580px) and (max-width: 720px) {
+  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+  .hero-content { padding-block: 32px; }
+  .hero h1 { font-size: clamp(5rem, 14vw, 6.5rem); }
+  .hero-art { padding: 0 6px; }
+  .launch-stage { min-height: 224px; }
 }

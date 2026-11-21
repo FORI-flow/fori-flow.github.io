@@ -572,13 +572,22 @@ let menuOpening = [];
 let menuClosing = false;
 
 menuToggle.addEventListener('click', () => {
+  const button = menuToggle.getBoundingClientRect();
   siteMenu.showModal();
   menuToggle.setAttribute('aria-expanded', 'true');
   if (reduceMotion.matches || !siteMenu.animate) return;
-  const timing = { duration: 440, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'backwards' };
+
+  const bounds = siteMenu.getBoundingClientRect();
+  const x = button.left + button.width / 2 - bounds.left;
+  const y = button.top + button.height / 2 - bounds.top;
+  const reach = Math.hypot(Math.max(x, bounds.width - x), Math.max(y, bounds.height - y));
+  const aperture = (radius) => 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)';
+  const ease = 'cubic-bezier(.2,.72,.24,1)';
   menuOpening = [
-    siteMenu.animate([{ opacity: 0 }, { opacity: 1 }], timing),
-    menuPanel.animate([{ translate: '0 16px' }, { translate: '0 0' }], timing),
+    siteMenu.animate([{ clipPath: aperture(0) }, { clipPath: aperture(reach + 4) }],
+      { duration: 620, easing: ease, fill: 'backwards' }),
+    menuPanel.animate([{ translate: '0 14px', opacity: .15 }, { translate: '0 0', opacity: 1 }],
+      { duration: 510, delay: 95, easing: ease, fill: 'backwards' }),
   ];
 });
 
@@ -586,12 +595,13 @@ async function closeMenu(afterClose) {
   if (!siteMenu.open || menuClosing) return;
   menuClosing = true;
   if (!reduceMotion.matches && siteMenu.animate) {
-    const opacity = getComputedStyle(siteMenu).opacity;
-    const translate = getComputedStyle(menuPanel).translate;
+    const clipPath = getComputedStyle(siteMenu).clipPath;
+    const panelStyle = getComputedStyle(menuPanel);
+    const { opacity, translate } = panelStyle;
     menuOpening.forEach((animation) => animation.cancel());
     const timing = { duration: 280, easing: 'cubic-bezier(.4,0,.45,1)', fill: 'both' };
-    const fade = siteMenu.animate([{ opacity }, { opacity: 0 }], timing);
-    const move = menuPanel.animate([{ translate }, { translate: '0 10px' }], timing);
+    const fade = siteMenu.animate([{ opacity: 1, clipPath }, { opacity: 0, clipPath }], timing);
+    const move = menuPanel.animate([{ translate, opacity }, { translate: '0 10px', opacity: 0 }], timing);
     await Promise.allSettled([fade.finished, move.finished]);
     siteMenu.close();
     fade.cancel();

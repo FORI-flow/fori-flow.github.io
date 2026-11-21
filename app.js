@@ -621,14 +621,6 @@ sectionLinks.forEach((link) => link.addEventListener('click', (event) => {
   });
 }));
 
-siteMenu.querySelectorAll('[data-menu-case]').forEach((button) => {
-  button.addEventListener('click', () => closeMenu(() => {
-    caseSequence = projects;
-    const index = projects.findIndex((project) => project.querySelector('[data-case]').dataset.case === button.dataset.menuCase);
-    showCase(index);
-  }));
-});
-
 const services = [...document.querySelectorAll('.service-trigger')];
 services.forEach((button) => button.addEventListener('click', () => {
   const activate = button.getAttribute('aria-expanded') !== 'true';

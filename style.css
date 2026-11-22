@@ -335,7 +335,7 @@ body:has(dialog[open]) { overflow: hidden; }
   display: grid;
   align-content: center;
   min-width: 0;
-  padding: clamp(62px, 7vw, 112px) clamp(4px, 2vw, 32px) clamp(42px, 6vw, 88px);
+  padding: clamp(16px, 2vw, 30px) clamp(4px, 2vw, 32px);
 }
 .catalog-settings { margin-bottom: 18px; }
 .catalog-settings summary { font-size: .95rem; padding: 12px 0; color: var(--muted); }
@@ -412,11 +412,11 @@ body {
 .outline { border-color: #52617a; }
 .outline:hover { color: white; background: var(--accent-solid); border-color: var(--accent); }
 .hero {
-  min-height: clamp(460px, 78svh, 870px);
+  min-height: 0;
   background: transparent;
 }
 .hero-content { padding-left: clamp(24px, 5vw, 86px); }
-.hero h1 { color: var(--text); font-size: clamp(5.5rem, 15vw, 16rem); }
+.hero h1 { color: var(--text); font-size: clamp(5.5rem, 12vw, 13rem); margin-block: .13em; }
 .hero .identity { color: var(--muted); }
 .hero-art { background: transparent; }
 .section-top h2 { color: var(--accent); }
@@ -815,7 +815,7 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
 }
 
 .hero-help { max-width: 43ch; color: var(--muted); margin-top: 18px; }
-.hero-content { padding-block: clamp(26px, 4vw, 62px); }
+.hero-content { padding-block: clamp(26px, 3vw, 44px); }
 .hero .actions { margin-top: 22px; }
 .services { grid-template-columns: minmax(0, 1fr); gap: 25px; }
 .services-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap; }
@@ -945,7 +945,7 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   display: grid;
   justify-items: center;
   align-content: center;
-  min-height: clamp(390px, 40vw, 540px);
+  min-height: clamp(272px, 27vw, 370px);
   isolation: isolate;
   --vanishing-point: 50% 50%;
   pointer-events: none;

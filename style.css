@@ -1080,3 +1080,18 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   .hero-art { padding: 0 6px; }
   .launch-stage { min-height: 224px; }
 }
+
+.language-switch {
+  display: inline-grid;
+  place-items: center;
+  min-width: 37px;
+  min-height: 40px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 750;
+}
+.language-switch:hover { color: var(--accent); }
+@media (max-width: 380px) {
+  .masthead-actions { gap: 8px; }
+  .portfolio-menu-toggle { padding-inline: 10px; }
+}

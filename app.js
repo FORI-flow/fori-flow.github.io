@@ -1,3 +1,15 @@
+const language = document.documentElement.lang;
+const isEnglish = language === 'en';
+const translate = (ru, en) => isEnglish ? en : ru;
+const languageSwitch = document.querySelector('.language-switch');
+function updateLanguageLink() {
+  const url = new URL(languageSwitch.getAttribute('href'), location.href);
+  url.hash = location.hash;
+  languageSwitch.href = url.pathname + url.hash;
+}
+updateLanguageLink();
+window.addEventListener('hashchange', updateLanguageLink);
+
 const contactUrl = 'https://t.me/FORI_FLL';
 
 function telegramDraft(message) {
@@ -10,29 +22,32 @@ document.querySelectorAll('[data-draft]').forEach((link) => {
 
 document.querySelectorAll('.service-item').forEach((item) => {
   const service = item.querySelector('.service-trigger strong').textContent;
-  item.querySelector('.service-body a').href = telegramDraft('Артём, здравствуйте! Хочу обсудить услугу «' + service + '».');
+  item.querySelector('.service-body a').href = telegramDraft(translate(
+    'Артём, здравствуйте! Хочу обсудить услугу «' + service + '».',
+    "Hi Artem! I'd like to discuss this service: " + service + '.',
+  ));
 });
 
 const cases = {
   refformat: {
     preview: 'work/refformat/index.html?v=original',
-    description: 'Демо сайта стоматологии с записью на приём. Расписание в проекте демонстрационное.',
-    features: ['Интерактивный 3D-элемент на первом экране', 'Выбор врача и свободного времени', 'Админ-панель для заявок, записей и расписания врачей'],
+    description: translate('Демо сайта стоматологии с записью на приём. Расписание в проекте демонстрационное.', "A dental clinic website demo with online booking and a sample schedule."),
+    features: [translate('Интерактивный 3D-элемент на первом экране', "Interactive 3D model on the home screen"), translate('Выбор врача и свободного времени', "Doctor and time-slot selection"), translate('Админ-панель для заявок, записей и расписания врачей', "Admin dashboard for inquiries, appointments, and doctors’ schedules")],
   },
   apartment: {
     preview: 'work/apartment/index.html',
-    description: 'Концепт сайта посуточной аренды квартир с интерактивной сценой. Бронирование работает в режиме демо.',
-    features: ['Интерактивные 3D-здания', 'Каталог и карточки квартир', 'Форма бронирования без отправки данных'],
+    description: translate('Концепт сайта посуточной аренды квартир с интерактивной сценой. Бронирование работает в режиме демо.', "A short-stay apartment rental concept with an interactive 3D scene and a booking demo."),
+    features: [translate('Интерактивные 3D-здания', "Interactive 3D buildings"), translate('Каталог и карточки квартир', "Apartment catalog and listing pages"), translate('Форма бронирования без отправки данных', "Booking form that keeps entries local")],
   },
   baikal: {
     preview: 'work/baikal/index.html',
-    description: 'Сайт тура по Байкалу, где можно изучить программу, посмотреть отзывы и полистать открытки.',
-    features: ['Страница с программой тура', 'Отзывы из Telegram', 'Горизонтальная галерея открыток с поддержкой свайпа'],
+    description: translate('Сайт тура по Байкалу, где можно изучить программу, посмотреть отзывы и полистать открытки.', "A Lake Baikal tour website with an itinerary, reviews, and a postcard gallery."),
+    features: [translate('Страница с программой тура', "Tour itinerary page"), translate('Отзывы из Telegram', "Reviews from Telegram"), translate('Горизонтальная галерея открыток с поддержкой свайпа', "Swipeable postcard gallery")],
   },
   semka: {
     preview: 'work/semka/index.html',
-    description: 'Сайт-портфолио фотографа Семёна. В центре сайта — серии снимков и способы их просмотра.',
-    features: ['Галерея работ', 'Анимированная фотолента', 'Адаптивная версия для телефона'],
+    description: translate('Сайт-портфолио фотографа Семёна. В центре сайта — серии снимков и способы их просмотра.', "A photography portfolio for Semyon, built around photo series and different ways to explore them."),
+    features: [translate('Галерея работ', "Photo gallery"), translate('Анимированная фотолента', "Animated photo ribbon"), translate('Адаптивная версия для телефона', "Responsive mobile layout")],
   },
 };
 
@@ -215,15 +230,15 @@ galleryOpen.addEventListener('click', () => {
 
 function updateCatalog() {
   const category = filters.find((filter) => filter.getAttribute('aria-pressed') === 'true').dataset.filter;
-  const query = search.value.trim().toLocaleLowerCase('ru');
+  const query = search.value.trim().toLocaleLowerCase(language);
   const ordered = [...projects];
-  if (sort.value === 'title') ordered.sort((a, b) => titleOf(a).localeCompare(titleOf(b), 'ru'));
+  if (sort.value === 'title') ordered.sort((a, b) => titleOf(a).localeCompare(titleOf(b), language));
   visibleProjects = ordered.filter((project) => {
     const button = project.querySelector('[data-case]');
     const description = cases[button.dataset.case].description;
     return (category === 'all' || project.dataset.category === category) &&
       (titleOf(project) + ' ' + button.querySelector('.type').textContent + ' ' + description)
-        .toLocaleLowerCase('ru').includes(query);
+        .toLocaleLowerCase(language).includes(query);
   });
   const isList = views.find((view) => view.checked).value === 'list';
   listing.classList.toggle('list-view', isList);
@@ -250,8 +265,8 @@ function updateCatalog() {
   galleryIndex = Math.max(0, visibleProjects.indexOf(featuredProject));
   updateGallery();
   filterStatus.classList.toggle('sr-only', Boolean(visibleProjects.length));
-  filterStatus.textContent = visibleProjects.length ? 'Найдено проектов: ' + visibleProjects.length :
-    'Проекты не найдены. Попробуйте другой запрос или категорию.';
+  filterStatus.textContent = visibleProjects.length ? translate('Найдено проектов: ' + visibleProjects.length, visibleProjects.length + (visibleProjects.length === 1 ? ' project found' : ' projects found')) :
+    translate('Проекты не найдены. Попробуйте другой запрос или категорию.', "No projects found. Try a different search or category.");
 }
 
 filters.forEach((button) => {
@@ -278,7 +293,10 @@ function renderCase(index) {
   if (previewFrame.getAttribute('src') !== previewUrl) previewFrame.removeAttribute('src');
   setCaseView(Boolean(previewUrl));
   caseTitle.textContent = titleOf(caseSequence[index]);
-  caseContact.href = telegramDraft('Артём, здравствуйте! Посмотрел кейс «' + caseTitle.textContent + '» и хочу обсудить похожий проект.');
+  caseContact.href = telegramDraft(translate(
+    'Артём, здравствуйте! Посмотрел кейс «' + caseTitle.textContent + '» и хочу обсудить похожий проект.',
+    "Hi Artem! I saw " + caseTitle.textContent + " and would like to discuss a similar project.",
+  ));
   document.querySelector('#case-name').textContent = caseTitle.textContent;
   dialog.setAttribute('aria-label', caseTitle.textContent);
   caseType.textContent = button.querySelector('.type').textContent;
@@ -484,7 +502,7 @@ const wallCards = wall.querySelector('.wall-cards');
 function makeProjectCard(project, className, loading) {
   const card = project.querySelector('button').cloneNode(true);
   card.className = className;
-  card.setAttribute('aria-label', 'Полистать сайт ' + titleOf(project));
+  card.setAttribute('aria-label', translate('Полистать сайт ', "Explore the website for ") + titleOf(project));
   card.querySelector('img').loading = loading;
   card.querySelector('.open').remove();
   card.addEventListener('click', () => {
@@ -514,8 +532,8 @@ if (introProgress.animate && !reduceMotion.matches && (replayIntro || (!location
     shot.className = 'intro-shot';
     shot.style.setProperty('--shot-index', index);
     image.loading = 'eager';
-    const isDemo = project.querySelector('.type').textContent.startsWith('Демо');
-    caption.textContent = titleOf(project) + (isDemo ? ' · Демо' : '');
+    const isDemo = ['apartment', 'refformat'].includes(project.querySelector('[data-case]').dataset.case);
+    caption.textContent = titleOf(project) + (isDemo ? translate(' · Демо', " · Demo") : '');
     shot.append(image, caption);
     reel.append(shot);
   });
@@ -536,7 +554,7 @@ if (introProgress.animate && !reduceMotion.matches && (replayIntro || (!location
   });
   pauseIntro.addEventListener('click', () => {
     const paused = introScreen.classList.toggle('intro-paused');
-    pauseIntro.textContent = paused ? 'Продолжить' : 'Пауза';
+    pauseIntro.textContent = paused ? translate('Продолжить', "Resume") : translate('Пауза', "Pause");
     if (paused) timing.pause();
     else timing.play();
   });

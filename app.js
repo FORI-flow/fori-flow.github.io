@@ -672,6 +672,55 @@ services.forEach((button) => button.addEventListener('click', () => {
   });
 }));
 
+// Preserve native details semantics while animating both opening and closing.
+document.querySelectorAll('.service-list details').forEach((item, index) => {
+  const question = item.querySelector('summary');
+  const answer = document.createElement('div');
+  answer.className = 'faq-answer';
+  answer.id = 'faq-answer-' + index;
+  [...item.childNodes].filter(node => node !== question).forEach(node => answer.append(node));
+  item.append(answer);
+  question.setAttribute('aria-controls', answer.id);
+  let expanded = item.open;
+  let heightAnimation, textAnimation, revision = 0;
+  function sync() {
+    question.setAttribute('aria-expanded', String(expanded));
+    answer.inert = !expanded;
+  }
+  function settle() {
+    revision++;
+    heightAnimation?.cancel(); textAnimation?.cancel();
+    heightAnimation = textAnimation = undefined;
+    item.open = expanded;
+    item.style.removeProperty('overflow');
+    sync();
+  }
+  sync();
+  question.addEventListener('click', event => {
+    event.preventDefault();
+    const startHeight = item.getBoundingClientRect().height;
+    const startOpacity = item.open ? getComputedStyle(answer).opacity : '0';
+    expanded = !expanded;
+    const currentRevision = ++revision;
+    heightAnimation?.cancel(); textAnimation?.cancel();
+    sync();
+    if (reduceMotion.matches || !item.animate) { settle(); return; }
+    item.style.overflow = 'clip';
+    item.open = true;
+    const border = parseFloat(getComputedStyle(item).borderTopWidth) + parseFloat(getComputedStyle(item).borderBottomWidth);
+    const endHeight = expanded ? item.getBoundingClientRect().height : question.getBoundingClientRect().height + border;
+    heightAnimation = item.animate([{height:startHeight + 'px'}, {height:endHeight + 'px'}],
+      {duration:520, easing:'cubic-bezier(.2,.72,.2,1)', fill:'both'});
+    textAnimation = answer.animate([{opacity:startOpacity, transform:expanded?'translateY(8px)':'translateY(0)'},
+      {opacity:expanded?'1':'0', transform:expanded?'translateY(0)':'translateY(-5px)'}],
+      {duration:expanded?420:250, easing:'ease-out', fill:'both'});
+    heightAnimation.finished.then(() => { if(currentRevision === revision) settle(); }).catch(() => {});
+  });
+  item.addEventListener('toggle', () => { if (!heightAnimation) {expanded=item.open;sync();} });
+  window.addEventListener('resize', settle);
+  reduceMotion.addEventListener('change', settle);
+});
+
 const pageSections = sectionLinks.map((link) => document.querySelector(link.hash));
 if (!reduceMotion.matches && 'IntersectionObserver' in window) {
   const reveal = new IntersectionObserver((entries) => {
@@ -685,6 +734,7 @@ if (!reduceMotion.matches && 'IntersectionObserver' in window) {
     .forEach((element) => {
       element.classList.add('reveal');
       if (element.matches('.steps li')) element.style.setProperty('--reveal-delay', (Array.from(element.parentElement.children).indexOf(element) % 2) * 100 + 'ms');
+      if (element.matches('.service-list details')) element.style.setProperty('--reveal-delay', Array.from(element.parentElement.children).indexOf(element) * 110 + 'ms');
       reveal.observe(element);
     });
 }

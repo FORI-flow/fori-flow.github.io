@@ -322,3 +322,8 @@ body { background:var(--bg); }
  .heart-canvas { aspect-ratio:1.25; }
  .key-heart-art { max-width:620px; }
 }
+
+.service-list details > summary::after { content:''; flex:0 0 18px; width:18px; height:18px; background:linear-gradient(#a0d8af,#a0d8af) center/100% 2px no-repeat,linear-gradient(#a0d8af,#a0d8af) center/2px 100% no-repeat; transition:background-size .3s ease; }
+.service-list summary[aria-expanded=true]::after, .service-list details[open] > summary:not([aria-expanded])::after { content:''; background-size:100% 2px,2px 0; }
+.service-list .faq-answer p { font-size:1rem; line-height:1.75; padding-bottom:25px; }
+@media (prefers-reduced-motion:reduce) { .service-list summary::after { transition:none; } }

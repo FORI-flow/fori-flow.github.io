@@ -31,9 +31,9 @@ document.querySelectorAll('.service-item').forEach((item) => {
 const cases = {
   vtz: {
     preview: 'work/vtz/index.html',
-    description: translate('Сайт «ВостокТехЗапчасть» — поставщика запчастей для спецтехники. В портфолио доступен просмотр страниц без отправки заявок.', 'A website for VostokTechZapchast, a machinery parts supplier. This portfolio preview lets you explore the pages without submitting inquiries.'),
-    features: [translate('Направления поставок и страницы услуг', 'Product categories and service pages'), translate('Сценарий подбора по модели и артикулу', 'Parts inquiry by model and part number'), translate('Адаптация меню, текста и карточек для телефона', 'Mobile navigation, typography, and cards')],
-    benefit: translate('Посетитель видит, какие данные нужны для подбора детали, и может перейти к обращению без поиска контактов по всему сайту.', 'Visitors can see what details are needed to identify a part and easily find how to get in touch.'),
+    description: translate('Сайт «ВостокТехЗапчасть» для поставщика запчастей к спецтехнике. Реализовал готовый каталог товаров и админ-панель для его управления.', 'A website for VostokTechZapchast, a machinery parts supplier. Built the product catalog and an administration panel to manage it.'),
+    features: [translate('Готовый каталог запчастей и карточки товаров', 'Complete parts catalog and product pages'), translate('Админ-панель для управления каталогом', 'Administration panel for managing the catalog'), translate('Адаптация меню, текста и карточек для телефона', 'Mobile navigation, typography, and cards')],
+    benefit: translate('Для клиента — каталог и понятный путь к подбору запчасти. Для владельца — управление товарами через админ-панель.', 'Customers can browse parts and find how to request a match. The owner can manage products through the admin panel.'),
   },
   refformat: {
     benefit: translate("Пациент может познакомиться с услугами и врачами, посмотреть модель зуба и пройти демонстрационный выбор времени.", "Visitors can explore services and doctors, interact with the tooth model, and try the booking flow."),
@@ -98,12 +98,17 @@ function setCaseView(preview) {
   caseImage.hidden = preview;
   caseBody.hidden = preview;
   if (preview && previewFrame.getAttribute('src') !== previewUrl) previewFrame.src = previewUrl;
+  if (!preview) previewFrame.removeAttribute('src');
 }
 
 overviewButton.addEventListener('click', () => setCaseView(false));
 previewButton.addEventListener('click', () => setCaseView(true));
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function reportOverlay() {
+  document.dispatchEvent(new CustomEvent('fori:overlay', { detail:Boolean(document.querySelector('dialog[open]')) }));
+}
+
 
 const galleryDetails = document.querySelector('.gallery-details');
 const galleryType = document.querySelector('#gallery-type');
@@ -151,6 +156,7 @@ let galleryVisible = false;
 new IntersectionObserver(([entry]) => {
   galleryVisible = entry.isIntersecting;
   if (galleryVisible) loadGalleryFrame();
+  else { galleryFrame.removeAttribute('src'); galleryScreen.classList.remove('frame-ready'); }
 }, { rootMargin: '100px' }).observe(gallery);
 let galleryIndex = 0;
 
@@ -203,9 +209,31 @@ function updateGallery() {
   galleryPrevious.disabled = galleryNext.disabled = visibleProjects.length < 2;
 }
 
+const galleryWipe = document.createElement('div');
+galleryWipe.className = 'gallery-wipe';
+galleryWipe.setAttribute('aria-hidden', 'true');
+gallery.append(galleryWipe);
+let galleryTransition;
+async function selectGallery(index) {
+  if (galleryTransition || index === galleryIndex || !visibleProjects[index]) return;
+  if (reduceMotion.matches) { galleryIndex = index; updateGallery(); return; }
+  galleryTransition = galleryWipe.animate([{ transform:'translateX(-104%)' }, { transform:'translateX(0)' }],
+    { duration:260, easing:'cubic-bezier(.5,0,.6,1)', fill:'forwards' });
+  try {
+    await galleryTransition.finished;
+    galleryIndex = Math.min(index, visibleProjects.length - 1);
+    updateGallery();
+    const cover = galleryTransition;
+    galleryTransition = galleryWipe.animate([{ transform:'translateX(0)' }, { transform:'translateX(104%)' }],
+      { duration:650, easing:'cubic-bezier(.16,.7,.2,1)', fill:'forwards' });
+    cover.cancel();
+    await galleryTransition.finished;
+  } catch {
+    // Changing the filter cancels the current wipe.
+  } finally { galleryTransition?.cancel(); galleryTransition = undefined; }
+}
 function moveGallery(step) {
-  galleryIndex = (galleryIndex + step + visibleProjects.length) % visibleProjects.length;
-  updateGallery();
+  if (visibleProjects.length > 1) selectGallery((galleryIndex + step + visibleProjects.length) % visibleProjects.length);
 }
 
 galleryPrevious.addEventListener('click', () => moveGallery(-1));
@@ -240,6 +268,7 @@ galleryOpen.addEventListener('click', () => {
 });
 
 function updateCatalog() {
+  galleryTransition?.cancel();
   const category = filters.find((filter) => filter.getAttribute('aria-pressed') === 'true').dataset.filter;
   const query = search.value.trim().toLocaleLowerCase(language);
   const ordered = [...projects];
@@ -263,8 +292,7 @@ function updateCatalog() {
     button.className = 'button outline';
     button.textContent = titleOf(project);
     button.addEventListener('click', () => {
-      galleryIndex = index;
-      updateGallery();
+      selectGallery(index);
     });
     return button;
   }));
@@ -333,10 +361,11 @@ async function showCase(index, direction = 1) {
   if (burnAnimation || !caseSequence[index]) return;
   const opening = !dialog.open;
   if (opening) {
-    renderCase(index);
-    dialog.showModal();
     galleryScreen.classList.remove('frame-ready');
     galleryFrame.removeAttribute('src');
+    renderCase(index);
+    dialog.showModal();
+    reportOverlay();
     closeCase.focus({ preventScroll: true });
   }
   if (reduceMotion.matches || !burn.animate) {
@@ -373,6 +402,7 @@ async function showCase(index, direction = 1) {
 }
 
 dialog.addEventListener('close', () => {
+  reportOverlay();
   burnAnimation?.cancel();
   previewFrame.removeAttribute('src');
   setCaseView(false);
@@ -390,7 +420,6 @@ next.addEventListener('click', () => showCase(currentCase + 1, 1));
 updateCatalog();
 
 const hero = document.querySelector('.hero');
-const starStage = hero.querySelector('.launch-stage');
 const sky = hero.querySelector('.hero-sky');
 const skyContext = sky.getContext('2d');
 if (skyContext) {
@@ -438,9 +467,9 @@ if (skyContext) {
       const tailX = x - meteor.direction * Math.min(175, width * .33);
       const tailY = y - 66;
       const trail = skyContext.createLinearGradient(tailX, tailY, x, y);
-      trail.addColorStop(0, '#6f9eff00');
-      trail.addColorStop(.72, '#71a8ffbf');
-      trail.addColorStop(1, '#eff7ff');
+      trail.addColorStop(0, '#6fdb9500');
+      trail.addColorStop(.72, '#71d69abf');
+      trail.addColorStop(1, '#effff3');
       skyContext.globalAlpha = Math.sin(progress * Math.PI) ** .65;
       skyContext.strokeStyle = trail;
       skyContext.lineWidth = 2.5;
@@ -448,7 +477,7 @@ if (skyContext) {
       skyContext.moveTo(tailX, tailY);
       skyContext.lineTo(x, y);
       skyContext.stroke();
-      skyContext.fillStyle = '#eaf5ff';
+      skyContext.fillStyle = '#eaffef';
       skyContext.beginPath();
       skyContext.arc(x, y, 2.6, 0, Math.PI * 2);
       skyContext.fill();
@@ -509,21 +538,6 @@ if (skyContext) {
   }).observe(sky);
 }
 
-const wall = document.querySelector('.project-wall');
-const wallCards = wall.querySelector('.wall-cards');
-function makeProjectCard(project, className, loading) {
-  const card = project.querySelector('button').cloneNode(true);
-  card.className = className;
-  card.setAttribute('aria-label', translate('Полистать сайт ', "Explore the website for ") + titleOf(project));
-  card.querySelector('img').loading = loading;
-  card.querySelector('.open').remove();
-  card.addEventListener('click', () => {
-    caseSequence = projects;
-    showCase(projects.indexOf(project));
-  });
-  return card;
-}
-wallCards.append(...projects.map((project) => makeProjectCard(project, 'wall-card', 'lazy')));
 const introScreen = document.querySelector('#site-intro');
 const skipIntro = document.querySelector('#skip-intro');
 const introProgress = introScreen.querySelector('.intro-track > div');
@@ -587,6 +601,7 @@ let menuClosing = false;
 menuToggle.addEventListener('click', () => {
   const button = menuToggle.getBoundingClientRect();
   siteMenu.showModal();
+  reportOverlay();
   menuToggle.setAttribute('aria-expanded', 'true');
   if (reduceMotion.matches || !siteMenu.animate) return;
 
@@ -598,7 +613,9 @@ menuToggle.addEventListener('click', () => {
   const ease = 'cubic-bezier(.2,.72,.24,1)';
   menuOpening = [
     siteMenu.animate([{ clipPath: aperture(0) }, { clipPath: aperture(reach + 4) }],
-      { duration: 620, easing: ease, fill: 'backwards' }),
+      { duration: 780, easing: ease, fill: 'backwards' }),
+    ...sectionLinks.map((link, index) => link.animate([{ opacity:0, transform:'translateY(50px) rotate(2deg)' }, { opacity:1, transform:'none' }], { duration:650, delay:180 + index * 75, easing:ease, fill:'backwards' })),
+    siteMenu.querySelector('.menu-sky').animate([{ opacity:0, transform:'scale(.65) rotate(-18deg)' }, { opacity:1, transform:'scale(1) rotate(0deg)' }], { duration:1100, delay:140, easing:ease, fill:'backwards' }),
     menuPanel.animate([{ translate: '0 14px', opacity: .15 }, { translate: '0 0', opacity: 1 }],
       { duration: 510, delay: 95, easing: ease, fill: 'backwards' }),
   ];
@@ -627,6 +644,7 @@ async function closeMenu(afterClose) {
   afterClose?.();
 }
 
+siteMenu.addEventListener('close', reportOverlay);
 siteMenu.querySelector('[data-menu-close]').addEventListener('click', () => closeMenu());
 siteMenu.addEventListener('cancel', (event) => {
   event.preventDefault();
@@ -654,31 +672,15 @@ services.forEach((button) => button.addEventListener('click', () => {
   });
 }));
 
-const processTrack = document.querySelector('.process-track');
-const mascot = processTrack.querySelector('.process-mascot');
-const stops = [...processTrack.querySelectorAll('.step-icon')];
-let stop = 0;
-let direction = 1;
-let hopTimer;
-function placeMascot() {
-  const target = stops[stop].getBoundingClientRect();
-  const origin = processTrack.getBoundingClientRect();
-  mascot.style.left = target.left - origin.left + target.width / 2 + 'px';
-  mascot.style.top = target.top - origin.top + 'px';
+const lockScene = document.querySelector('.lock-scene');
+if (lockScene) {
+  let lockVisible = false;
+  const updateLock = () => lockScene.classList.toggle('motion-active', lockVisible && !document.hidden && !reduceMotion.matches && !document.querySelector('dialog[open]'));
+  new IntersectionObserver(([entry]) => { lockVisible = entry.isIntersecting; updateLock(); }).observe(lockScene);
+  document.addEventListener('visibilitychange', updateLock);
+  document.addEventListener('fori:overlay', updateLock);
+  reduceMotion.addEventListener('change', updateLock);
 }
-new ResizeObserver(placeMascot).observe(processTrack);
-new IntersectionObserver(([entry]) => {
-  clearInterval(hopTimer);
-  if (!entry.isIntersecting || reduceMotion.matches) return;
-  hopTimer = setInterval(() => {
-    if (reduceMotion.matches) return;
-    stop += direction;
-    if (stop === 0 || stop === stops.length - 1) direction *= -1;
-    placeMascot();
-    mascot.animate([{ translate: '-50% -100%' }, { translate: '-50% calc(-100% - 25px)' }, { translate: '-50% -100%' }],
-      { duration: 700, easing: 'ease-in-out' });
-  }, 1800);
-}, { threshold: .2 }).observe(processTrack);
 
 const pageSections = sectionLinks.map((link) => document.querySelector(link.hash));
 if (!reduceMotion.matches && 'IntersectionObserver' in window) {
@@ -689,9 +691,10 @@ if (!reduceMotion.matches && 'IntersectionObserver' in window) {
       reveal.unobserve(target);
     });
   }, { threshold: .08 });
-  document.querySelectorAll('.wall-heading, .wall-card, .section-top, .work-gallery, .services-heading, .service-item, .service-list details, .process h2, .steps li, .faq-title, .about > div, .project-contact > div')
+  document.querySelectorAll('.bridge-copy > *, .wall-heading, .section-top, .work-gallery, .services-heading, .service-item, .service-list details, .process h2, .steps li, .faq-title, .about > div, .project-contact > div')
     .forEach((element) => {
       element.classList.add('reveal');
+      if (element.matches('.steps li')) element.style.setProperty('--reveal-delay', (Array.from(element.parentElement.children).indexOf(element) % 2) * 100 + 'ms');
       reveal.observe(element);
     });
 }
@@ -708,64 +711,34 @@ window.addEventListener('scroll', updateCurrentSection, { passive: true });
 window.addEventListener('resize', updateCurrentSection);
 updateCurrentSection();
 
-const bridge = document.querySelector('.portfolio-bridge');
-const bridgeStage = bridge.querySelector('.bridge-stage');
-function flightPhase(progress, start, end) {
-  const value = Math.max(0, Math.min(1, (progress - start) / (end - start)));
-  return value * value * (3 - 2 * value);
-}
 
-let lastStarProgress;
-function paintStarFlight() {
-  const bounds = starStage.getBoundingClientRect();
-  const center = window.scrollY + bounds.top + bounds.height / 2;
-  const start = Math.max(12, center - innerHeight * .61);
-  const distance = Math.min(420, Math.max(245, innerHeight * .48));
-  const progress = reduceMotion.matches ? 0 : Math.max(0, Math.min(1, (window.scrollY - start) / distance));
-  if (progress === lastStarProgress) return;
-  lastStarProgress = progress;
-
-  const charge = flightPhase(progress, 0, .17) * (1 - flightPhase(progress, .2, .5));
-  const flight = flightPhase(progress, .12, .91);
-  const rays = flightPhase(progress, .13, .38) * (1 - flightPhase(progress, .54, .98));
-  const wave = flightPhase(progress, .08, .26) * (1 - flightPhase(progress, .3, .86));
-  const afterglow = flightPhase(progress, .52, .73) * (1 - flightPhase(progress, .81, 1));
-  starStage.style.setProperty('--flight-drop', 86 * flight + 'px');
-  starStage.style.setProperty('--star-scale', 1 + .09 * charge - .974 * flight);
-  starStage.style.setProperty('--star-turn', 100 * flight + 'deg');
-  starStage.style.setProperty('--star-opacity', 1 - flightPhase(progress, .79, 1));
-  starStage.style.setProperty('--star-light', 1 + .72 * charge);
-  starStage.style.setProperty('--trail-scale', .6 + 1.45 * flight);
-  starStage.style.setProperty('--trail-opacity', rays);
-  starStage.style.setProperty('--wave-scale', .44 + 1.8 * progress);
-  starStage.style.setProperty('--wave-opacity', wave);
-  starStage.style.setProperty('--afterglow', afterglow);
-}
-
-let scrollFrame;
-function paintScroll() {
-  scrollFrame = undefined;
-  paintStarFlight();
-  if (!reduceMotion.matches) {
-    const range = bridge.getBoundingClientRect();
-    const pinnedTravel = range.height - bridgeStage.offsetHeight;
-    const progress = Math.max(0, Math.min(1, -range.top / Math.max(1, pinnedTravel)));
-    const sweep = Math.max(0, Math.min(1, (progress - .05) / .68));
-    bridge.style.setProperty('--burn-progress', sweep);
-    bridge.classList.toggle('bridge-open', sweep > .97);
-    const wallPosition = wall.getBoundingClientRect();
-    if (wallPosition.bottom > 0 && wallPosition.top < innerHeight) {
-      const wallProgress = (innerHeight - wallPosition.top) / (innerHeight + wallPosition.height);
-      wall.style.setProperty('--wall-drift', (wallProgress - .5) * 56 + 'px');
-    }
+// Read-only diagnostics are opt-in and never transmitted.
+if (new URLSearchParams(location.search).has('profile')) {
+  const output = document.createElement('output');
+  output.id = 'motion-profile';
+  output.hidden = true;
+  document.body.append(output);
+  let previousFrame = 0, windowStart = 0, intervals = [], longTasks = [];
+  if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+    new PerformanceObserver(list => longTasks.push(...list.getEntries().map(entry => Math.round(entry.duration))))
+      .observe({type:'longtask',buffered:false});
   }
-  const pageRange = document.documentElement.scrollHeight - innerHeight;
-  masthead.style.setProperty('--reading-progress', pageRange > 0 ? window.scrollY / pageRange : 0);
+  function sampleFrame(now) {
+    if (!document.hidden) {
+      if (previousFrame && now - previousFrame < 1000) intervals.push(now - previousFrame);
+      if (!windowStart) windowStart = now;
+      if (now - windowStart >= 3000 && intervals.length) {
+        const sorted = [...intervals].sort((a,b) => a - b);
+        output.textContent = JSON.stringify({width:innerWidth, samples:intervals.length,
+          medianMs:+sorted[Math.floor(sorted.length * .5)].toFixed(1),
+          p95Ms:+sorted[Math.floor(sorted.length * .95)].toFixed(1),
+          framesOver50ms:intervals.filter(value => value > 50).length,
+          longTasks:longTasks.length, maxLongTaskMs:Math.max(0,...longTasks)});
+        intervals = []; longTasks = []; windowStart = now;
+      }
+      previousFrame = now;
+    } else { previousFrame = 0; windowStart = 0; intervals = []; longTasks = []; }
+    requestAnimationFrame(sampleFrame);
+  }
+  requestAnimationFrame(sampleFrame);
 }
-function scheduleScrollPaint() {
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(paintScroll);
-}
-window.addEventListener('scroll', scheduleScrollPaint, { passive: true });
-window.addEventListener('resize', scheduleScrollPaint);
-reduceMotion.addEventListener('change', scheduleScrollPaint);
-paintScroll();

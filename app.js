@@ -29,22 +29,32 @@ document.querySelectorAll('.service-item').forEach((item) => {
 });
 
 const cases = {
+  vtz: {
+    preview: 'work/vtz/index.html',
+    description: translate('Сайт «ВостокТехЗапчасть» — поставщика запчастей для спецтехники. В портфолио доступен просмотр страниц без отправки заявок.', 'A website for VostokTechZapchast, a machinery parts supplier. This portfolio preview lets you explore the pages without submitting inquiries.'),
+    features: [translate('Направления поставок и страницы услуг', 'Product categories and service pages'), translate('Сценарий подбора по модели и артикулу', 'Parts inquiry by model and part number'), translate('Адаптация меню, текста и карточек для телефона', 'Mobile navigation, typography, and cards')],
+    benefit: translate('Посетитель видит, какие данные нужны для подбора детали, и может перейти к обращению без поиска контактов по всему сайту.', 'Visitors can see what details are needed to identify a part and easily find how to get in touch.'),
+  },
   refformat: {
+    benefit: translate("Пациент может познакомиться с услугами и врачами, посмотреть модель зуба и пройти демонстрационный выбор времени.", "Visitors can explore services and doctors, interact with the tooth model, and try the booking flow."),
     preview: 'work/refformat/index.html?v=original',
     description: translate('Демо сайта стоматологии с записью на приём. Расписание в проекте демонстрационное.', "A dental clinic website demo with online booking and a sample schedule."),
     features: [translate('Интерактивный 3D-элемент на первом экране', "Interactive 3D model on the home screen"), translate('Выбор врача и свободного времени', "Doctor and time-slot selection"), translate('Админ-панель для заявок, записей и расписания врачей', "Admin dashboard for inquiries, appointments, and doctors’ schedules")],
   },
   apartment: {
+    benefit: translate("Квартиры собраны в одном каталоге: можно изучить варианты, открыть карточку и попробовать сценарий бронирования.", "Visitors can compare apartments in one catalog, inspect a listing, and try the booking flow."),
     preview: 'work/apartment/index.html',
     description: translate('Концепт сайта посуточной аренды квартир с интерактивной сценой. Бронирование работает в режиме демо.', "A short-stay apartment rental concept with an interactive 3D scene and a booking demo."),
     features: [translate('Интерактивные 3D-здания', "Interactive 3D buildings"), translate('Каталог и карточки квартир', "Apartment catalog and listing pages"), translate('Форма бронирования без отправки данных', "Booking form that keeps entries local")],
   },
   baikal: {
+    benefit: translate("Программа, фотографии и отзывы помогают составить представление о поездке до обращения за подробностями.", "The itinerary, photos, and reviews help visitors understand the trip before they inquire."),
     preview: 'work/baikal/index.html',
     description: translate('Сайт тура по Байкалу, где можно изучить программу, посмотреть отзывы и полистать открытки.', "A Lake Baikal tour website with an itinerary, reviews, and a postcard gallery."),
     features: [translate('Страница с программой тура', "Tour itinerary page"), translate('Отзывы из Telegram', "Reviews from Telegram"), translate('Горизонтальная галерея открыток с поддержкой свайпа', "Swipeable postcard gallery")],
   },
   semka: {
+    benefit: translate("Фотографии остаются в центре внимания: можно познакомиться со стилем автора и рассмотреть серии работ.", "The photographs take center stage so visitors can explore the photographer\u2019s style and series."),
     preview: 'work/semka/index.html',
     description: translate('Сайт-портфолио фотографа Семёна. В центре сайта — серии снимков и способы их просмотра.', "A photography portfolio for Semyon, built around photo series and different ways to explore them."),
     features: [translate('Галерея работ', "Photo gallery"), translate('Анимированная фотолента', "Animated photo ribbon"), translate('Адаптивная версия для телефона', "Responsive mobile layout")],
@@ -70,7 +80,7 @@ const views = [...document.querySelectorAll('[name="view"]')];
 const previous = document.querySelector('#previous-case');
 const next = document.querySelector('#next-case');
 const titleOf = (project) => project.querySelector('strong').textContent;
-const featuredProject = projects.find((project) => project.querySelector('[data-case="apartment"]'));
+const featuredProject = projects.find((project) => project.querySelector('[data-case="vtz"]'));
 let visibleProjects = projects;
 let currentCase = 0;
 let caseSequence = [];
@@ -176,6 +186,7 @@ function updateGallery() {
   }
   galleryType.textContent = button.querySelector('.type').textContent;
   galleryDescription.textContent = project.description;
+  document.querySelector('#gallery-benefit').textContent = project.benefit;
   galleryFeatures.replaceChildren(...project.features.map((feature) => {
     const item = document.createElement('li');
     item.textContent = feature;
@@ -302,6 +313,7 @@ function renderCase(index) {
   caseType.textContent = button.querySelector('.type').textContent;
   caseImage.src = button.querySelector('img').src;
   caseDescription.textContent = project.description;
+  document.querySelector('#case-benefit').textContent = project.benefit;
   caseFeatures.replaceChildren(...project.features.map((feature) => {
     const item = document.createElement('li');
     item.textContent = feature;
@@ -408,7 +420,7 @@ if (skyContext) {
       const proximity = pointer ? Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / 125) : 0;
       const radius = .45 + star.depth ** 3 * .95 + proximity * 1.65;
       skyContext.globalAlpha = Math.min(1, star.alpha + proximity * .65);
-      skyContext.fillStyle = star.depth > .7 ? '#b1d2ff' : '#f4f7ff';
+      skyContext.fillStyle = star.depth > .7 ? '#5a8963' : '#729a78';
       skyContext.beginPath();
       skyContext.arc(x, y, radius, 0, Math.PI * 2);
       skyContext.fill();
@@ -514,7 +526,6 @@ function makeProjectCard(project, className, loading) {
 wallCards.append(...projects.map((project) => makeProjectCard(project, 'wall-card', 'lazy')));
 const introScreen = document.querySelector('#site-intro');
 const skipIntro = document.querySelector('#skip-intro');
-const pauseIntro = document.querySelector('#pause-intro');
 const introProgress = introScreen.querySelector('.intro-track > div');
 let hasSeenIntro = false;
 try {
@@ -524,26 +535,13 @@ try {
 }
 const replayIntro = new URLSearchParams(location.search).get('intro') === '1';
 if (introProgress.animate && !reduceMotion.matches && (replayIntro || (!location.hash && !hasSeenIntro))) {
-  const reel = introScreen.querySelector('.intro-reel');
-  projects.forEach((project, index) => {
-    const shot = document.createElement('div');
-    const image = project.querySelector('img').cloneNode();
-    const caption = document.createElement('span');
-    shot.className = 'intro-shot';
-    shot.style.setProperty('--shot-index', index);
-    image.loading = 'eager';
-    const isDemo = ['apartment', 'refformat'].includes(project.querySelector('[data-case]').dataset.case);
-    caption.textContent = titleOf(project) + (isDemo ? translate(' · Демо', " · Demo") : '');
-    shot.append(image, caption);
-    reel.append(shot);
-  });
   introScreen.hidden = false;
   const pageContent = document.querySelectorAll('body > header, body > main, body > footer');
   pageContent.forEach((element) => { element.inert = true; });
   skipIntro.focus({ preventScroll: true });
 
   const timing = introProgress.animate([{ scale: '0 1' }, { scale: '1 1' }], {
-    duration: projects.length * 1100,
+    duration: 1100,
     fill: 'both',
   });
   timing.onfinish = finishIntro;
@@ -552,12 +550,7 @@ if (introProgress.animate && !reduceMotion.matches && (replayIntro || (!location
   introScreen.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') finishIntro();
   });
-  pauseIntro.addEventListener('click', () => {
-    const paused = introScreen.classList.toggle('intro-paused');
-    pauseIntro.textContent = paused ? translate('Продолжить', "Resume") : translate('Пауза', "Pause");
-    if (paused) timing.pause();
-    else timing.play();
-  });
+
 
   function finishIntro() {
     if (introScreen.classList.contains('intro-exit')) return;
@@ -574,8 +567,10 @@ if (introProgress.animate && !reduceMotion.matches && (replayIntro || (!location
     window.setTimeout(() => {
       introScreen.hidden = true;
       pageContent.forEach((element) => { element.inert = false; });
-      document.querySelector('.masthead .brand').focus({ preventScroll: true });
-    }, reduceMotion.matches ? 0 : 740);
+      const firstHeading = hero.querySelector('h1');
+      firstHeading.tabIndex = -1;
+      firstHeading.focus({ preventScroll: true });
+    }, reduceMotion.matches ? 0 : 350);
   }
 } else if (!reduceMotion.matches && (!location.hash || location.hash === '#top')) {
   hero.classList.add('hero-enter');

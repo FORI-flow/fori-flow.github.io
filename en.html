@@ -18,9 +18,10 @@
   <title>FORI — Artem, web developer for businesses</title>
   <link rel="stylesheet" href="style.css?v=green-motion">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="design.css?v=heart-key">
+  <link rel="stylesheet" href="design.css?v=webgl-heart">
   <script src="hands.js?v=green-motion" defer></script>
-  <script src="app.js?v=heart-key" defer></script>
+  <script src="app.js?v=webgl-heart" defer></script>
+  <script type="module" src="heart-3d.js?v=webgl-heart"></script>
 </head>
 <body id="top">
   <div class="site-intro" id="site-intro" hidden>
@@ -248,55 +249,7 @@
         <li><span class="step-icon" aria-hidden="true">‹›</span><h3>Development</h3><p>I build the site and test the mobile layout and key interactions.</p></li>
         <li><span class="step-icon" aria-hidden="true">✦</span><h3>Launch</h3><p>I publish the site and help set up search indexing and analytics.</p></li>
       </ul></div>
-      <div class="key-heart-feature" id="customer-heart"><div class="key-heart-copy"><p class="section-kicker">Built around your customer</p><h3>The key to<br><em>your customer’s heart.</em></h3><p>I start by understanding what matters to your customers. Then I turn it into a clear structure, a compelling offer, and an easy way to get in touch.</p></div><div class="key-heart-art"><svg class="lock-scene heart-scene" viewBox="60 40 520 320" aria-hidden="true">
- <defs>
-  <path id="heart-shape" d="M392 124C357 71 278 77 267 137C255 201 328 243 392 296C456 243 529 201 517 137C506 77 427 71 392 124Z"/>
-  <clipPath id="heart-clip"><use href="#heart-shape"/></clipPath>
-  <linearGradient id="heart-depth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#548e65"/><stop offset=".4" stop-color="#112c20"/><stop offset=".75" stop-color="#071c12"/><stop offset="1" stop-color="#65a57d"/></linearGradient>
-  <linearGradient id="heart-glass" x1=".08" y1="0" x2=".95" y2="1"><stop stop-color="#dcffe5"/><stop offset=".12" stop-color="#78bc90"/><stop offset=".33" stop-color="#327453"/><stop offset=".52" stop-color="#153c2a"/><stop offset=".77" stop-color="#377854"/><stop offset="1" stop-color="#9addae"/></linearGradient>
-  <radialGradient id="heart-volume" cx=".29" cy=".15" r=".92"><stop stop-color="#d9ffe5" stop-opacity=".65"/><stop offset=".27" stop-color="#92d9ac" stop-opacity=".12"/><stop offset=".6" stop-color="#052a17" stop-opacity=".3"/><stop offset="1" stop-color="#020e07" stop-opacity=".8"/></radialGradient>
-  <linearGradient id="heart-rim" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#effff1"/><stop offset=".4" stop-color="#b4e7c2" stop-opacity=".75"/><stop offset=".65" stop-color="#22603b"/><stop offset="1" stop-color="#b5e3bf"/></linearGradient>
-  <linearGradient id="heart-reflection"><stop stop-color="#effff5" stop-opacity="0"/><stop offset=".48" stop-color="#effff5" stop-opacity="0"/><stop offset=".5" stop-color="#effff5" stop-opacity=".4"/><stop offset=".63" stop-color="#effff5" stop-opacity=".04"/><stop offset="1" stop-color="#effff5" stop-opacity="0"/></linearGradient>
-  <linearGradient id="heart-key-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#edfff0"/><stop offset=".22" stop-color="#bad9bd"/><stop offset=".43" stop-color="#4a7c58"/><stop offset=".53" stop-color="#203d2a"/><stop offset=".7" stop-color="#d2ecd5"/><stop offset="1" stop-color="#52735b"/></linearGradient>
-  <radialGradient id="heart-light"><stop stop-color="#77d39a" stop-opacity=".36"/><stop offset=".5" stop-color="#4dba75" stop-opacity=".1"/><stop offset="1" stop-color="#4dba75" stop-opacity="0"/></radialGradient>
- </defs>
- <ellipse class="heart-shadow" cx="394" cy="326" rx="127" ry="13" fill="#000" opacity=".55"/>
- <ellipse class="heart-aura" cx="392" cy="194" rx="190" ry="166" fill="url(#heart-light)"/>
- <g class="heart-ripples" fill="none" stroke="#9ce8b3" stroke-width="1">
-  <use class="heart-ripple heart-ripple-one" href="#heart-shape"/>
-  <use class="heart-ripple heart-ripple-two" href="#heart-shape"/>
- </g>
- <g class="heart-body">
-  <use href="#heart-shape" transform="translate(13 10)" fill="url(#heart-depth)" stroke="#568669" stroke-width="1"/>
-  <path d="m392 296 13 10M517 137l13 10M267 137l13 10" stroke="#c2f5ce" stroke-opacity=".35"/>
-  <use href="#heart-shape" fill="url(#heart-glass)" stroke="url(#heart-rim)" stroke-width="2"/>
-  <use href="#heart-shape" fill="url(#heart-volume)"/>
-  <path d="M281 145C284 95 352 89 381 129" fill="none" stroke="#e7fff0" stroke-width="4" stroke-linecap="round" opacity=".65"/>
-  <path d="M407 125C441 84 494 104 501 141" fill="none" stroke="#dbffe7" stroke-width="2" stroke-linecap="round" opacity=".5"/>
-  <path d="M281 164C289 210 345 246 388 283" fill="none" stroke="#97d2a8" stroke-width="1.5" opacity=".5"/>
-  <path d="M485 181C469 220 432 250 402 276" fill="none" stroke="#c1edca" stroke-width="2" opacity=".2"/>
-  <path d="M286 137C292 110 327 100 349 109" fill="none" stroke="#fff" stroke-width="1" opacity=".8"/>
-  <g clip-path="url(#heart-clip)"><path class="heart-sheen" d="M184 75H420L488 317H252Z" fill="url(#heart-reflection)"/></g>
-  <g class="heart-keyhole">
-   <ellipse cx="342" cy="184" rx="16" ry="20" fill="#8ac39b" opacity=".5"/>
-   <path d="M341 169a12 12 0 0 1 7 22l6 20h-25l6-20a12 12 0 0 1 6-22Z" fill="#071b10" stroke="#bce5c5" stroke-width="1.5"/>
-   <path d="M338 173a8 8 0 0 0-5 12" stroke="#2d5138" stroke-width="2" fill="none"/>
-   <path class="heart-hole-light" d="M341 169a12 12 0 0 1 7 22l6 20h-25l6-20a12 12 0 0 1 6-22Z" fill="#c1ffd5"/>
-  </g>
- </g>
- <g class="heart-key">
-  <path d="m214 179 131 1v13l-21-1v15l-12-1v-14l-11-1v10l-11-1v-10l-77-1Z" fill="#173c25" stroke="#487451" stroke-width="1.5" transform="translate(2 3)"/>
-  <path d="m214 174 131 3v12l-21-1v15l-12-1v-14l-11-1v10l-11-1v-10l-77-1Z" fill="url(#heart-key-metal)" stroke="#c4e6cc" stroke-width="1.2"/>
-  <path d="m219 177 121 3" fill="none" stroke="#f1fff5" stroke-width="2"/>
-  <path d="m227 184 58 2m31-2 23 1" fill="none" stroke="#294f34" stroke-width="1.5"/>
-  <ellipse cx="187" cy="185" rx="30" ry="34" fill="none" stroke="#23452e" stroke-width="13"/>
-  <ellipse cx="184" cy="181" rx="30" ry="34" fill="none" stroke="url(#heart-key-metal)" stroke-width="11"/>
-  <path d="M159 188c-6-29 17-49 37-36" stroke="#ecfff1" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <path d="M207 177c2 14-7 29-19 32" stroke="#6e9a79" stroke-width="2" fill="none"/>
-  <path d="m208 176 9 1-1 10-9-1" fill="url(#heart-key-metal)" stroke="#b6d6bd"/>
- </g>
- <g class="heart-spark" fill="#dcffe7"><path d="m491 111 2-11 2 11 11 2-11 2-2 11-2-11-11-2Z"/><circle cx="466" cy="86" r="2"/><circle cx="524" cy="156" r="1.5"/></g>
-</svg>
+      <div class="key-heart-feature" id="customer-heart"><div class="key-heart-copy"><p class="section-kicker">Built around your customer</p><h3>The key to<br><em>your customer’s heart.</em></h3><p>I start by understanding what matters to your customers. Then I turn it into a clear structure, a compelling offer, and an easy way to get in touch.</p></div><div class="key-heart-art"><canvas class="heart-canvas" role="img" tabindex="0" aria-label="Real 3D heart and key. Drag horizontally or use the left and right keys to rotate."></canvas><span class="heart-load" role="status">Preparing the 3D scene</span><p class="heart-hint">Drag sideways to rotate</p>
 </div></div>
       <h3 class="faq-title">Frequently asked questions</h3>
       <div class="service-list">

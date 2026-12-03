@@ -672,16 +672,6 @@ services.forEach((button) => button.addEventListener('click', () => {
   });
 }));
 
-const lockScene = document.querySelector('.lock-scene');
-if (lockScene) {
-  let lockVisible = false;
-  const updateLock = () => lockScene.classList.toggle('motion-active', lockVisible && !document.hidden && !reduceMotion.matches && !document.querySelector('dialog[open]'));
-  new IntersectionObserver(([entry]) => { lockVisible = entry.isIntersecting; updateLock(); }).observe(lockScene);
-  document.addEventListener('visibilitychange', updateLock);
-  document.addEventListener('fori:overlay', updateLock);
-  reduceMotion.addEventListener('change', updateLock);
-}
-
 const pageSections = sectionLinks.map((link) => document.querySelector(link.hash));
 if (!reduceMotion.matches && 'IntersectionObserver' in window) {
   const reveal = new IntersectionObserver((entries) => {

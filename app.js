@@ -691,7 +691,7 @@ if (!reduceMotion.matches && 'IntersectionObserver' in window) {
       reveal.unobserve(target);
     });
   }, { threshold: .08 });
-  document.querySelectorAll('.bridge-copy > *, .wall-heading, .section-top, .work-gallery, .services-heading, .service-item, .service-list details, .process h2, .steps li, .faq-title, .about > div, .project-contact > div')
+  document.querySelectorAll('.key-heart-copy > *, .bridge-copy > *, .wall-heading, .section-top, .work-gallery, .services-heading, .service-item, .service-list details, .process h2, .steps li, .faq-title, .about > div, .project-contact > div')
     .forEach((element) => {
       element.classList.add('reveal');
       if (element.matches('.steps li')) element.style.setProperty('--reveal-delay', (Array.from(element.parentElement.children).indexOf(element) % 2) * 100 + 'ms');

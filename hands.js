@@ -4,7 +4,6 @@
   if (!context) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const image = new Image();
-  const introScreen = document.querySelector('#site-intro');
   let overlay = false;
   const pointer = { x: -1000, y: -1000 };
   const columns = new Float32Array(200);
@@ -18,7 +17,7 @@
     if (!visible || document.hidden || overlay) return;
     // The artwork runs at 30 fps; navigation and scrolling retain the display refresh rate.
     if (!reduced.matches && now - lastPaint < 32) { schedule(); return; }
-    if (introScreen?.hidden !== false) elapsed += Math.min(60, Math.max(0, now - lastPaint));
+    elapsed += Math.min(60, Math.max(0, now - lastPaint));
     lastPaint = now;
     if (!started) started = elapsed;
     const time = reduced.matches ? 5000 : elapsed - started;

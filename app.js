@@ -538,57 +538,7 @@ if (skyContext) {
   }).observe(sky);
 }
 
-const introScreen = document.querySelector('#site-intro');
-const skipIntro = document.querySelector('#skip-intro');
-const introProgress = introScreen.querySelector('.intro-track > div');
-let hasSeenIntro = false;
-try {
-  hasSeenIntro = sessionStorage.getItem('fori-intro') === 'seen';
-} catch {
-  // The intro still works when storage is unavailable.
-}
-const replayIntro = new URLSearchParams(location.search).get('intro') === '1';
-if (introProgress.animate && !reduceMotion.matches && (replayIntro || (!location.hash && !hasSeenIntro))) {
-  introScreen.hidden = false;
-  const pageContent = document.querySelectorAll('body > header, body > main, body > footer');
-  pageContent.forEach((element) => { element.inert = true; });
-  skipIntro.focus({ preventScroll: true });
-
-  const timing = introProgress.animate([{ scale: '0 1' }, { scale: '1 1' }], {
-    duration: 1100,
-    fill: 'both',
-  });
-  timing.onfinish = finishIntro;
-  reduceMotion.addEventListener('change', finishIntro, { once: true });
-  skipIntro.addEventListener('click', finishIntro, { once: true });
-  introScreen.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') finishIntro();
-  });
-
-
-  function finishIntro() {
-    if (introScreen.classList.contains('intro-exit')) return;
-    timing.cancel();
-    reduceMotion.removeEventListener('change', finishIntro);
-    try {
-      sessionStorage.setItem('fori-intro', 'seen');
-    } catch {
-      // Storage is optional for the intro.
-    }
-    introScreen.classList.add('intro-exit');
-    introScreen.inert = true;
-    if (!reduceMotion.matches) hero.classList.add('hero-enter');
-    window.setTimeout(() => {
-      introScreen.hidden = true;
-      pageContent.forEach((element) => { element.inert = false; });
-      const firstHeading = hero.querySelector('h1');
-      firstHeading.tabIndex = -1;
-      firstHeading.focus({ preventScroll: true });
-    }, reduceMotion.matches ? 0 : 350);
-  }
-} else if (!reduceMotion.matches && (!location.hash || location.hash === '#top')) {
-  hero.classList.add('hero-enter');
-}
+if (!reduceMotion.matches) hero.classList.add('hero-enter');
 
 const masthead = document.querySelector('.masthead');
 const menuToggle = document.querySelector('.portfolio-menu-toggle');

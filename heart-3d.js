@@ -102,7 +102,7 @@ async function buildScene() {
   const floor = new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.13}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-1.52;floor.receiveShadow=true;scene.add(floor);
 
-  let width=0,height=0,scrolling=Boolean(window.foriMotion?.scrolling),frame=0,lastPaint=0,lastTick=0,elapsed=0,ready=false,onScreen=false,overlay=Boolean(document.querySelector('dialog[open]')),lost=false;
+  let width=0,height=0,frame=0,lastPaint=0,lastTick=0,elapsed=0,ready=false,onScreen=false,overlay=Boolean(document.querySelector('dialog[open]')),lost=false;
   let pointerDown=false,dragStart=0,dragAngle=0;
   const angles={x:0,y:0,targetX:0,targetY:0};
   const smooth=(value)=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);};
@@ -142,13 +142,12 @@ async function buildScene() {
     elapsed+=lastTick ? Math.min(60,now-lastTick):0;lastTick=now;lastPaint=now;
     paint();schedule();
   }
-  function running(){return ready&&onScreen&&!document.hidden&&!overlay&&!lost&&!scrolling&&!motion.matches;}
+  function running(){return ready&&onScreen&&!document.hidden&&!overlay&&!lost&&!motion.matches;}
   function schedule(){if(!frame&&running())frame=requestAnimationFrame(tick);}
   function update(){canvas.dataset.running=String(running());cancelAnimationFrame(frame);frame=0;lastTick=0;if(ready&&!lost){if(motion.matches)paint();else schedule();}}
   new ResizeObserver(resize).observe(host);
   new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;update();}).observe(host);
   document.addEventListener('visibilitychange',update);
-  document.addEventListener('fori:scroll',event=>{scrolling=event.detail;update();});
   document.addEventListener('fori:overlay',event=>{overlay=event.detail;update();});
   motion.addEventListener('change',update);
   canvas.addEventListener('pointerdown',event=>{pointerDown=true;dragStart=event.clientX;dragAngle=angles.targetY;canvas.setPointerCapture(event.pointerId);});

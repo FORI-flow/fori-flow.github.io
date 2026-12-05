@@ -497,7 +497,7 @@ if (skyContext) {
   }
 
   function scheduleSky() {
-    if (!frame&&!window.foriMotion?.scrolling&&!document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame&&!document.hidden) frame = requestAnimationFrame(draw);
   }
 
   function skyPoint(event) {
@@ -517,7 +517,6 @@ if (skyContext) {
     scheduleSky();
   }
 
-  document.addEventListener('fori:scroll',event=>{if(event.detail){cancelAnimationFrame(frame);frame=0;}else if(meteor||pointer)scheduleSky();});
   hero.addEventListener('pointermove', (event) => {
     if (reduceMotion.matches || event.pointerType === 'touch' || !width || !height) return;
     pointer = skyPoint(event);

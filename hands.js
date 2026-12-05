@@ -4,7 +4,6 @@
   if (!context) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let overlay = false;
-  let scrolling=Boolean(window.foriMotion?.scrolling);
   const pointer = { x: -1000, y: -1000 };
   const columns = new Float32Array(200);
   let birdPoints = [];
@@ -14,7 +13,7 @@
 
   function draw(now) {
     frame = 0;
-    if (!visible || document.hidden || overlay || scrolling) return;
+    if (!visible || document.hidden || overlay) return;
     // The artwork runs at 30 fps; navigation and scrolling retain the display refresh rate.
     if (!reduced.matches && now - lastPaint < 32) { schedule(); return; }
     elapsed += Math.min(60, Math.max(0, now - lastPaint));
@@ -73,7 +72,7 @@
     }
     if (!reduced.matches) schedule();
   }
-  function schedule() { if (!frame && visible && !document.hidden && !overlay && !scrolling) frame = requestAnimationFrame(draw); }
+  function schedule() { if (!frame && visible && !document.hidden && !overlay) frame = requestAnimationFrame(draw); }
   function wake() { lastPaint = performance.now() - 34; schedule(); }
 
   fetch('assets/hands-points.bin').then(response=>{if(!response.ok)throw Error('Artwork unavailable');return response.arrayBuffer();}).then(data=>{
@@ -127,7 +126,6 @@
   canvas.addEventListener('pointerup', (event) => { if (event.pointerType === 'touch') resetPointer(); });
   canvas.addEventListener('pointercancel', resetPointer);
   reduced.addEventListener('change', resetPointer);
-  document.addEventListener('fori:scroll',event=>{scrolling=event.detail;if(scrolling){cancelAnimationFrame(frame);frame=0;}else wake();});
   document.addEventListener('fori:overlay', event => { overlay = event.detail; if (overlay) {cancelAnimationFrame(frame);frame=0;} else wake(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
 })();

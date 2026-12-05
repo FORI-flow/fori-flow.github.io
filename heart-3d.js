@@ -4,25 +4,26 @@ const status = host?.querySelector('.heart-load');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let visible = false, initialize;
 
-if (canvas) {
-  const preload = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible && !initialize) initialize = buildScene().catch(() => {
-      host.classList.add('is-unavailable');
-      status.hidden = false;
-      status.textContent = document.documentElement.lang === 'en' ? '3D is unavailable in this browser' : '3D-сцена недоступна в этом браузере';
-    });
-  }, {rootMargin:'280px'});
-  preload.observe(host);
+function whenQuiet(callback){return window.foriMotion ? window.foriMotion.whenIdle(callback) : (setTimeout(callback,180),()=>{});}
+if(canvas){
+  let cancelPending;
+  const initializeWhenQuiet=()=>{
+    cancelPending?.();
+    if(!visible||initialize)return;
+    cancelPending=whenQuiet(()=>{if(!visible||initialize)return;initialize=buildScene().catch(()=>{host.classList.add('is-unavailable');status.hidden=false;status.textContent=document.documentElement.lang==='en'?'3D is unavailable in this browser':'3D-сцена недоступна в этом браузере';});});
+  };
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;initializeWhenQuiet();},{rootMargin:'180px'}).observe(host);
 }
 
 async function buildScene() {
   const [T, response] = await Promise.all([
     import('./work/apartment/vendor/three.module.js'),
-    fetch(new URL('./assets/heart.mesh', import.meta.url)),
+    fetch(new URL(typeof DecompressionStream==='function'?'./assets/heart.mesh.gz':'./assets/heart.mesh',import.meta.url)),
   ]);
   if (!response.ok) throw new Error('Heart geometry unavailable');
-  const data = await response.arrayBuffer();
+  let data=await response.arrayBuffer();
+  if(new Uint8Array(data)[0]===0x1f&&new Uint8Array(data)[1]===0x8b)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  await new Promise(resolve=>whenQuiet(resolve));
   const header = new DataView(data);
   if (header.getUint32(0, true) !== 0x54485246) throw new Error('Invalid heart geometry');
   const vertexCount = header.getUint32(4,true), indexCount = header.getUint32(8,true), indexBytes = header.getUint32(12,true);
@@ -35,7 +36,7 @@ async function buildScene() {
 
   const renderer = new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setClearColor(0x000000,0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:1.75));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.28;
@@ -101,12 +102,14 @@ async function buildScene() {
   const floor = new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.13}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-1.52;floor.receiveShadow=true;scene.add(floor);
 
-  let width=1,height=1,frame=0,lastPaint=0,lastTick=0,elapsed=0,ready=false,onScreen=false,overlay=Boolean(document.querySelector('dialog[open]')),lost=false;
+  let width=0,height=0,scrolling=Boolean(window.foriMotion?.scrolling),frame=0,lastPaint=0,lastTick=0,elapsed=0,ready=false,onScreen=false,overlay=Boolean(document.querySelector('dialog[open]')),lost=false;
   let pointerDown=false,dragStart=0,dragAngle=0;
   const angles={x:0,y:0,targetX:0,targetY:0};
   const smooth=(value)=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);};
   function resize() {
-    width=host.clientWidth;height=canvas.clientHeight;
+    const nextWidth=host.clientWidth,nextHeight=canvas.clientHeight;
+    if(nextWidth===width&&nextHeight===height)return;
+    width=nextWidth;height=nextHeight;
     renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
     if(ready)paint();
   }
@@ -135,16 +138,17 @@ async function buildScene() {
   function tick(now) {
     frame=0;
     if (!running()) return;
-    if(now-lastPaint<(pointerDown||width>600?16:32)){schedule();return;}
+    if(now-lastPaint<(pointerDown?16:32)){schedule();return;}
     elapsed+=lastTick ? Math.min(60,now-lastTick):0;lastTick=now;lastPaint=now;
     paint();schedule();
   }
-  function running(){return ready&&onScreen&&!document.hidden&&!overlay&&!lost&&!motion.matches;}
+  function running(){return ready&&onScreen&&!document.hidden&&!overlay&&!lost&&!scrolling&&!motion.matches;}
   function schedule(){if(!frame&&running())frame=requestAnimationFrame(tick);}
   function update(){canvas.dataset.running=String(running());cancelAnimationFrame(frame);frame=0;lastTick=0;if(ready&&!lost){if(motion.matches)paint();else schedule();}}
   new ResizeObserver(resize).observe(host);
   new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;update();}).observe(host);
   document.addEventListener('visibilitychange',update);
+  document.addEventListener('fori:scroll',event=>{scrolling=event.detail;update();});
   document.addEventListener('fori:overlay',event=>{overlay=event.detail;update();});
   motion.addEventListener('change',update);
   canvas.addEventListener('pointerdown',event=>{pointerDown=true;dragStart=event.clientX;dragAngle=angles.targetY;canvas.setPointerCapture(event.pointerId);});

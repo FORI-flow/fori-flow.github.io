@@ -3,8 +3,8 @@
   const context = canvas?.getContext('2d', { alpha: true });
   if (!context) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const image = new Image();
   let overlay = false;
+  let scrolling=Boolean(window.foriMotion?.scrolling);
   const pointer = { x: -1000, y: -1000 };
   const columns = new Float32Array(200);
   let birdPoints = [];
@@ -14,7 +14,7 @@
 
   function draw(now) {
     frame = 0;
-    if (!visible || document.hidden || overlay) return;
+    if (!visible || document.hidden || overlay || scrolling) return;
     // The artwork runs at 30 fps; navigation and scrolling retain the display refresh rate.
     if (!reduced.matches && now - lastPaint < 32) { schedule(); return; }
     elapsed += Math.min(60, Math.max(0, now - lastPaint));
@@ -73,24 +73,18 @@
     }
     if (!reduced.matches) schedule();
   }
-  function schedule() { if (!frame && visible && !document.hidden && !overlay) frame = requestAnimationFrame(draw); }
+  function schedule() { if (!frame && visible && !document.hidden && !overlay && !scrolling) frame = requestAnimationFrame(draw); }
   function wake() { lastPaint = performance.now() - 34; schedule(); }
 
-  image.onload = () => {
-    const source = document.createElement('canvas');
-    source.width = 200; source.height = 69;
-    const reader = source.getContext('2d', { willReadFrequently: true });
-    reader.drawImage(image, 0, 180, 1400, 483, 0, 0, 200, 69);
-    const pixels = reader.getImageData(0, 0, 200, 69).data;
-    for (let y = 0; y < 69; y++) for (let x = 0; x < 200; x++) {
-      const i = (y * 200 + x) * 4;
-      const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
-      if (r - b < 23 || r - g < 8 || r < 50) continue;
-      const shade = Math.max(.22, 1 - (r + g + b) / 980);
-      samples.push({ x, y, alpha: .48 + shade * .65, dark: r < 155,
-        glyph: ['·', '+', ':', '1', '0'][((x * 7 + y * 13) % 17) % 5], dx: 0, dy: 0,
-        scatterX: Math.sin(x * 13 + y * 7) * 90, scatterY: Math.cos(x * 3 + y * 17) * 60 });
+  fetch('assets/hands-points.bin').then(response=>{if(!response.ok)throw Error('Artwork unavailable');return response.arrayBuffer();}).then(data=>{
+    const header=new DataView(data);if(header.getUint32(0,true)!==0x54504846)throw Error('Invalid artwork');
+    const count=header.getUint32(4,true),bytes=new Uint8Array(data,8);
+    for(let i=0;i<count;i++){
+      const x=bytes[i*4],y=bytes[i*4+1];
+      samples.push({x,y,alpha:bytes[i*4+2]/255,dark:Boolean(bytes[i*4+3]),glyph:['·','+',':','1','0'][((x*7+y*13)%17)%5],dx:0,dy:0,scatterX:Math.sin(x*13+y*7)*90,scatterY:Math.cos(x*3+y*17)*60});
     }
+    const source=document.createElement('canvas');source.width=200;source.height=69;
+    const reader=source.getContext('2d',{willReadFrequently:true});
     reader.clearRect(0, 0, 200, 69);
     reader.fillStyle = '#fff';
     // An original bird silhouette; the same glyphs morph into its wings.
@@ -111,10 +105,9 @@
     for (let y=0;y<69;y++) for (let x=0;x<200;x++) if (mask[(y*200+x)*4+3]>100) silhouette.push({x,y});
     birdPoints = samples.map((_, index) => silhouette[(index * 7919) % silhouette.length]);
     canvas.classList.add('is-ready'); wake();
-  };
-  image.onerror = () => canvas.classList.add('unavailable');
-  image.src = 'assets/hands-source.jpg';
+  }).catch(()=>canvas.classList.add('unavailable'));
   new ResizeObserver(([entry]) => {
+    if(width===entry.contentRect.width&&height===entry.contentRect.height)return;
     width = entry.contentRect.width; height = entry.contentRect.height;
     const ratio = Math.min(devicePixelRatio, 2);
     canvas.width = width * ratio; canvas.height = height * ratio;
@@ -134,6 +127,7 @@
   canvas.addEventListener('pointerup', (event) => { if (event.pointerType === 'touch') resetPointer(); });
   canvas.addEventListener('pointercancel', resetPointer);
   reduced.addEventListener('change', resetPointer);
+  document.addEventListener('fori:scroll',event=>{scrolling=event.detail;if(scrolling){cancelAnimationFrame(frame);frame=0;}else wake();});
   document.addEventListener('fori:overlay', event => { overlay = event.detail; if (overlay) {cancelAnimationFrame(frame);frame=0;} else wake(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
 })();

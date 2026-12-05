@@ -6,8 +6,7 @@
     history.scrollRestoration = 'manual';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     function startAtTop() { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
-    window.addEventListener('pageshow', startAtTop);
-    window.addEventListener('load', startAtTop, { once: true });
+    window.addEventListener('pageshow', event => { if (event.persisted) startAtTop(); });
   </script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,12 +15,16 @@
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="alternate" hreflang="ru" href="./">
   <title>FORI — Artem, web developer for businesses</title>
-  <link rel="stylesheet" href="style.css?v=green-motion">
-  <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="design.css?v=smooth-faq">
-  <script src="hands.js?v=direct-entry" defer></script>
-  <script src="app.js?v=direct-entry" defer></script>
-  <script type="module" src="heart-3d.js?v=webgl-heart"></script>
+  <link rel="stylesheet" href="style.css?v=fast-scroll">
+  <link rel="preload" href="assets/fonts/fori-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fori-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fori-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css?v=fast">
+  <link rel="stylesheet" href="design.css?v=smooth-scroll">
+  <script src="scroll-state.js?v=smooth-scroll" defer></script>
+  <script src="hands.js?v=smooth-scroll" defer></script>
+  <script src="app.js?v=smooth-scroll" defer></script>
+  <script type="module" src="heart-3d.js?v=smooth-scroll"></script>
 </head>
 <body id="top">
   <header class="shell masthead">
@@ -129,31 +132,31 @@
         </div>
         <article class="project" data-category="service">
           <button class="case-button" type="button" data-case="vtz" aria-label="Open the VTZ site" aria-haspopup="dialog">
-            <img src="assets/vtz.jpg" alt="" width="1200" height="800">
+            <img data-src="assets/vtz-preview.webp" alt="" width="1200" height="800" loading="lazy" decoding="async" fetchpriority="low">
             <span class="project-info"><span><strong>VTZ</strong><span class="type">Equipment parts · Business website</span></span><span class="open">Open site</span></span>
           </button>
         </article>
         <article class="project" data-category="service">
           <button class="case-button" type="button" data-case="refformat" aria-label="Open the Refformat site" aria-haspopup="dialog">
-            <img src="assets/refformat.webp" alt="" width="960" height="600">
+            <img data-src="assets/refformat-preview.webp" alt="" width="960" height="600" loading="lazy" decoding="async" fetchpriority="low">
             <span class="project-info"><span><strong>Refformat</strong><span class="type">Dental clinic demo · Online booking</span></span><span class="open">Open site</span></span>
           </button>
         </article>
         <article class="project" data-category="service">
           <button class="case-button" type="button" data-case="apartment" aria-label="Open the APARTMENT site" aria-haspopup="dialog">
-            <img src="assets/apartment.jpg" alt="" width="960" height="600" loading="lazy">
+            <img data-src="assets/apartment-preview.webp" alt="" width="960" height="600" loading="lazy" decoding="async" fetchpriority="low">
             <span class="project-info"><span><strong>APARTMENT</strong><span class="type">Rental catalog demo · 3D</span></span><span class="open">Open site</span></span>
           </button>
         </article>
         <article class="project" data-category="promo">
           <button class="case-button" type="button" data-case="baikal" aria-label="Open the Baikal Charm site" aria-haspopup="dialog">
-            <img src="assets/baikal.jpg" alt="" width="960" height="600" loading="lazy">
+            <img data-src="assets/baikal-preview.webp" alt="" width="960" height="600" loading="lazy" decoding="async" fetchpriority="low">
             <span class="project-info"><span><strong>Baikal Charm</strong><span class="type">Travel website</span></span><span class="open">Open site</span></span>
           </button>
         </article>
         <article class="project" data-category="promo">
           <button class="case-button" type="button" data-case="semka" aria-label="Open the semkasemka site" aria-haspopup="dialog">
-            <img src="assets/semka.jpg" alt="" width="960" height="600" loading="lazy">
+            <img data-src="assets/semka-preview.webp" alt="" width="960" height="600" loading="lazy" decoding="async" fetchpriority="low">
             <span class="project-info"><span><strong>semkasemka</strong><span class="type">Photography portfolio</span></span><span class="open">Open site</span></span>
           </button>
         </article>

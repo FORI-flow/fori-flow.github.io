@@ -758,7 +758,7 @@ body:has(.site-intro:not([hidden])) { overflow: hidden; }
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background: #0a1022 url('assets/menu-planet.png') center / contain no-repeat;
+  background: #0a1022 url('assets/menu-planet.webp') center / contain no-repeat;
   box-shadow: -4px -5px 21px #6ca7ff40, 0 0 0 1px #83b9ff40;
 }
 .menu-sky-orbit, .menu-sky-ring-front {

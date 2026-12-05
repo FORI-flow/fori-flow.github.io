@@ -327,3 +327,11 @@ body { background:var(--bg); }
 .service-list summary[aria-expanded=true]::after, .service-list details[open] > summary:not([aria-expanded])::after { content:''; background-size:100% 2px,2px 0; }
 .service-list .faq-answer p { font-size:1rem; line-height:1.75; padding-bottom:25px; }
 @media (prefers-reduced-motion:reduce) { .service-list summary::after { transition:none; } }
+
+/* Keep the page in one stable coordinate system while it scrolls. */
+html { scrollbar-gutter:stable; }
+.masthead { background:var(--bg); }
+@media (prefers-reduced-motion:no-preference) {
+ .reveal { transform:none; transition:opacity .55s ease; }
+ .reveal.revealed, .reveal:focus-within { transform:none; }
+}
